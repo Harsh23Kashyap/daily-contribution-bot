@@ -2,6 +2,7 @@
 import subprocess
 from datetime import datetime
 import os
+import random
 
 # Ensure the script runs in the directory where it's located
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -9,32 +10,40 @@ os.chdir(script_dir)
 
 def append_date():
     """Append today's date to the file."""
-    today = datetime.now().strftime('%Y-%m-%d')
+    today = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     with open('date.txt', 'a') as f:
         f.write(f"Today's date is {today}\n")
 
 def git_commit():
-    """Stage, commit, and push changes to the repository."""
+    """Stage and commit changes."""
     subprocess.run(['git', 'add', 'date.txt'], check=True)
-    date = datetime.now().strftime('%Y-%m-%d')
-    commit_message = f"Add date: {date}"
+    date = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    commit_message = f"Commit at {date}"
     subprocess.run(['git', 'commit', '-m', commit_message], check=True)
 
 def git_push():
-    """Push the changes to the remote repository."""
+    """Push changes to the repository."""
     subprocess.run(['git', 'push'], check=True)
 
 def main():
-    """Main script logic."""
+    """Main logic to handle weekday commits."""
     # Only run on weekdays (Monday=0, ..., Sunday=6)
-    if datetime.now().weekday() >= 5:
+    if datetime.now().weekday() >= 6:
         print("It's the weekend. Skipping commit.")
         return
 
-    # Append the date, commit, and push
-    append_date()
-    git_commit()
-    git_push()
+    # Randomly determine the number of commits for the day (1 to 5)
+    num_commits = random.randint(1, 5)
+    print(f"Performing {num_commits} commits for the day.")
+    
+    try:
+        for _ in range(num_commits):
+            append_date()
+            git_commit()
+        git_push()
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        exit(1)
 
 if __name__ == "__main__":
     main()
