@@ -18,7 +18,7 @@ jobs:
 
       - name: Run Update Script
         run: |
-          python update_number.py
+          python update_numbers.py
 
       - name: Push Changes
         run: |
