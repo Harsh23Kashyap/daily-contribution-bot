@@ -8,6 +8,11 @@ import random
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.chdir(script_dir)
 
+def configure_git():
+    """Set up Git user identity."""
+    subprocess.run(['git', 'config', '--global', 'user.name', 'Harsh23Kashyap'], check=True)
+    subprocess.run(['git', 'config', '--global', 'user.email', 'harsh.kashyap2001@gmail.com'], check=True)
+
 def append_date():
     """Append today's date to the file."""
     today = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -27,6 +32,9 @@ def git_push():
 
 def main():
     """Main logic to handle weekday commits."""
+    # Configure Git user
+    configure_git()
+
     # Only run on weekdays (Monday=0, ..., Sunday=6)
     if datetime.now().weekday() >= 6:
         print("It's the weekend. Skipping commit.")
