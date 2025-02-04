@@ -3,16 +3,16 @@ import subprocess
 from datetime import datetime
 import os
 import random
-import time
+import time  # Added for possible future random delays
 
 # Ensure the script runs in the directory where it's located
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.chdir(script_dir)
 
 def configure_git():
-    """Set up Git user identity locally."""
-    subprocess.run(['git', 'config', 'user.name', 'Harsh23Kashyap'], check=True)
-    subprocess.run(['git', 'config', 'user.email', 'harsh.kashyap2001@gmail.com'], check=True)
+    """Set up Git user identity."""
+    subprocess.run(['git', 'config', '--global', 'user.name', 'Harsh23Kashyap'], check=True)
+    subprocess.run(['git', 'config', '--global', 'user.email', 'harsh.kashyap2001@gmail.com'], check=True)
 
 def append_date():
     """Append today's date to the file."""
@@ -33,15 +33,10 @@ def git_push():
 
 def main():
     """Main logic to handle weekday commits."""
-    # Check if in a Git repository
-    if not os.path.isdir(os.path.join(script_dir, '.git')):
-        print("This directory is not a Git repository.")
-        exit(1)
-
     # Configure Git user
     configure_git()
 
-    # Skip commits on weekends (Saturday=5, Sunday=6)
+    # Only run on weekdays (Monday=0, ..., Sunday=6)
     if datetime.now().weekday() >= 5:
         print("It's the weekend. Skipping commit.")
         return
@@ -62,13 +57,9 @@ def main():
         for _ in range(num_commits):
             append_date()
             git_commit()
-            time.sleep(random.randint(1, 5))  # Random delay between commits
         git_push()
-    except subprocess.CalledProcessError as e:
-        print(f"Git command failed: {e}")
-        exit(1)
     except Exception as e:
-        print(f"Unexpected error: {e}")
+        print(f"Error: {str(e)}")
         exit(1)
 
 if __name__ == "__main__":
