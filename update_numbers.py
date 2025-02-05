@@ -43,7 +43,7 @@ def main():
 
     # Introduce randomness: Only commit if the random number < 8.5
     commit_chance = random.uniform(1, 10)
-    if commit_chance >= 8.5:
+    if commit_chance >= 8:
         print(f"Random chance {commit_chance:.2f} is too high. Skipping today's commit.")
         return
     else:
