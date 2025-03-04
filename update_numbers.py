@@ -36,11 +36,6 @@ def main():
     # Configure Git user
     configure_git()
 
-    # Only run on weekdays (Monday=0, ..., Sunday=6)
-    if datetime.now().weekday() >= 5:
-        print("It's the weekend. Skipping commit.")
-        return
-
     # Introduce randomness: Only commit if the random number < 8.5
     commit_chance = random.uniform(1, 10)
     if commit_chance >= 7:
