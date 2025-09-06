@@ -3,7 +3,7 @@ import subprocess
 from datetime import datetime
 import os
 import random
-import time  # Added for possible future random delays
+import time
 
 # Ensure the script runs in the directory where it's located
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -32,26 +32,32 @@ def git_push():
     subprocess.run(['git', 'push'], check=True)
 
 def main():
-    """Main logic to handle weekday commits."""
+    """Main logic to handle weekday commits, with rare 'burst' commit days."""
     # Configure Git user
     configure_git()
 
-    # Introduce randomness: Only commit if the random number < 8.5
-    commit_chance = random.uniform(1, 10)
-    if commit_chance >= 5:
-        print(f"Random chance {commit_chance:.2f} is too high. Skipping today's commit.")
-        return
+    # Determine if today is a 'burst' commit day (1-2 times in 30 days)
+    burst_chance = random.randint(1, 30)
+    if burst_chance in (7, 23):  # You can pick any two numbers between 1 and 30
+        num_commits = random.randint(12, 15)
+        print(f"🎉 Burst day! Performing {num_commits} commits to look more active.")
     else:
-        print(f"Random chance {commit_chance:.2f} allows committing.")
+        # Normal commit logic
+        commit_chance = random.uniform(1, 10)
+        if commit_chance >= 5:
+            print(f"Random chance {commit_chance:.2f} is too high. Skipping today's commit.")
+            return
+        else:
+            print(f"Random chance {commit_chance:.2f} allows committing.")
+        num_commits = random.randint(1, 5)
+        print(f"Performing {num_commits} commits for the day.")
 
-    # Randomly determine the number of commits for the day (1 to 5)
-    num_commits = random.randint(1, 5)
-    print(f"Performing {num_commits} commits for the day.")
-    
     try:
-        for _ in range(num_commits):
+        for i in range(num_commits):
             append_date()
             git_commit()
+            # Add a small random delay between commits for realism
+            time.sleep(random.uniform(0.5, 2.0))
         git_push()
     except Exception as e:
         print(f"Error: {str(e)}")
