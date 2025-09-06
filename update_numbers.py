@@ -38,7 +38,7 @@ def main():
 
     # Determine if today is a 'burst' commit day (1-2 times in 30 days)
     burst_chance = random.randint(1, 30)
-    if burst_chance in (7, 23):  # You can pick any two numbers between 1 and 30
+    if burst_chance in (18, 23):  # You can pick any two numbers between 1 and 30
         num_commits = random.randint(12, 15)
         print(f"🎉 Burst day! Performing {num_commits} commits to look more active.")
     else:
