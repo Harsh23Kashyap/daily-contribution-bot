@@ -28,7 +28,7 @@ jobs:
           python-version: "3.x"
 
       - name: Run commit engine
-        run: python commit_engine.py
+        run: python update_numbers.py
 
       - name: Push changes
         env:
