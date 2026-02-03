@@ -2,32 +2,37 @@ name: Weekday Commits
 
 on:
   schedule:
-    - cron: "30 7 * * 1-5" # Run at 6:00 AM UTC, Monday to Friday
+    # Afternoon windows (UTC-adjusted rough)
+    - cron: "0 9 * * 1-5"
+    - cron: "30 10 * * 1-5"
+    - cron: "0 11 * * 1-5"
+    - cron: "30 11 * * 1-5"
 
 jobs:
   update-date:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Configure Git User
+      - name: Configure Git
         run: |
           git config --global user.name "Harsh23Kashyap"
           git config --global user.email "harsh.kashyap2001@gmail.com"
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: "3.x"
 
-      - name: Run Update Script
-        run: |
-          python update_numbers.py
+      - name: Run commit engine
+        run: python commit_engine.py
 
-      - name: Push Changes
+      - name: Push changes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/Harsh23Kashyap/daily-contribution-bot.git
-          git push
+          git push || echo "Nothing to push"
