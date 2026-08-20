@@ -53,6 +53,7 @@ PEAK_MONTHS = {1, 2, 3, 8, 9, 10}
 
 print(f"Today: {TODAY}")
 
+
 # -------------------------------------------------
 # Random Generators
 # -------------------------------------------------
@@ -62,6 +63,7 @@ monthly_rng = random.Random(TODAY.strftime("%Y-%m"))
 
 # Truly random every workflow run
 daily_rng = random.SystemRandom()
+
 
 # -------------------------------------------------
 # Skip Probability
@@ -84,6 +86,7 @@ elif WEEKDAY == 4:
 
 print(f"Skip probability: {base_skip_prob:.2f}")
 
+
 # -------------------------------------------------
 # Vacation Window
 # -------------------------------------------------
@@ -97,28 +100,32 @@ if vacation_start <= DAY <= vacation_start + vacation_length:
     )
     sys.exit(0)
 
+
 # -------------------------------------------------
 # Monthly Panic Day
 # -------------------------------------------------
 
-panic_day = monthly_rng.randint(1, 28)
+# Disabled: no artificial high-volume commit day.
+#
+# panic_day = monthly_rng.randint(1, 28)
+#
+# if MONTH in PEAK_MONTHS:
+#     panic_today = DAY == panic_day
+# else:
+#     panic_today = (
+#         DAY == panic_day and monthly_rng.random() < 0.35
+#     )
+#
+# # Panic only Tue-Thu
+# if panic_today and WEEKDAY not in (1, 2, 3):
+#     panic_today = False
 
-if MONTH in PEAK_MONTHS:
-    panic_today = DAY == panic_day
-else:
-    panic_today = (
-        DAY == panic_day and monthly_rng.random() < 0.35
-    )
-
-# Panic only Tue-Thu
-if panic_today and WEEKDAY not in (1, 2, 3):
-    panic_today = False
 
 # -------------------------------------------------
 # Daily Random Skips
 # -------------------------------------------------
 
-if daily_rng.random() < 0.15:
+if daily_rng.random() < 0.30:
     print("Random zero-activity day")
     sys.exit(0)
 
@@ -126,58 +133,47 @@ if daily_rng.random() < base_skip_prob:
     print("Probabilistic skip")
     sys.exit(0)
 
+
 # -------------------------------------------------
 # Commit Count
 # -------------------------------------------------
 
-if panic_today:
+# Maximum of 2 commits.
+#
+# One commit is much more common than two.
+num_commits = daily_rng.choices(
+    [1, 2],
+    weights=[0.85, 0.15],
+)[0]
 
-    num_commits = daily_rng.randint(15, 20)
+delay_range = (1, 2)
 
-    delay_range = (1, 3)
+months_since_start = (
+    (TODAY.year - 2024) * 12 + MONTH
+)
 
+if months_since_start < 4:
     commit_messages = [
         "fix",
+        "wip",
         "temp",
+    ]
+else:
+    commit_messages = [
+        "fix",
+        "cleanup",
+        "refactor",
+        "small fix",
+        "minor changes",
+        "update",
         "oops",
+        "typo",
+        "format",
+        "improve",
     ]
 
-    print(f"PANIC MODE ({num_commits} commits)")
-
-else:
-
-    num_commits = daily_rng.choices(
-        [1, 2, 3],
-        weights=[0.60, 0.30, 0.10],
-    )[0]
-
-    delay_range = (1, 2)
-
-    months_since_start = (
-        (TODAY.year - 2024) * 12 + MONTH
-    )
-
-    if months_since_start < 4:
-        commit_messages = [
-            "fix",
-            "wip",
-            "temp",
-        ]
-    else:
-        commit_messages = [
-            "fix",
-            "cleanup",
-            "refactor",
-            "small fix",
-            "minor changes",
-            "update",
-            "oops",
-            "typo",
-            "format",
-            "improve",
-        ]
-
 print(f"Creating {num_commits} commit(s)")
+
 
 # -------------------------------------------------
 # Commit Loop
@@ -195,6 +191,7 @@ for i in range(num_commits):
 
     if i != num_commits - 1:
         time.sleep(daily_rng.randint(*delay_range))
+
 
 # -------------------------------------------------
 # Push
